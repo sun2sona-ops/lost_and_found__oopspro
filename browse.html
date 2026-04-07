@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><title>Browse Lost Items</title>
+  <style>
+    body{ font-family: Arial; background:#f4f6f9; margin:0; }
+    .navbar{ background:#2b6777; color:white; padding:15px 40px; font-size:22px; }
+    .container{ width:90%; margin:auto; margin-top:30px; }
+    .card{ background:white; padding:20px; margin-bottom:20px; border-radius:10px; display:flex; gap:20px; box-shadow:0 3px 8px rgba(0,0,0,0.1); }
+    .card img{ width:150px; height:150px; object-fit:cover; border-radius:10px; }
+    .info{ flex:1; }
+    .title{ font-size:22px; font-weight:bold; color:#2b6777; }
+    .tag{ background:#52ab98; color:white; padding:4px 10px; border-radius:20px; display:inline-block; margin-top:6px; }
+  </style>
+</head>
+<body>
+<div class="navbar">Browse Lost Items</div>
+<div class="container" id="itemsContainer">Loading items...</div>
+<script>
+fetch("http://localhost:5000/items")
+.then(res => res.json())
+.then(data => {
+    const container = document.getElementById("itemsContainer");
+    container.innerHTML = data.length ? "" : "<div style='text-align:center;margin-top:100px;'>No items found 😔</div>";
+    data.reverse().forEach(item => {
+        const img = (item.image && item.image !== "no-image") ? `http://localhost:5000/uploads/${item.image}` : "https://via.placeholder.com/150";
+        container.innerHTML += `
+        <div class="card">
+            <img src="${img}">
+            <div class="info">
+                <div class="title">${item.item}</div>
+                <div class="tag">${item.category}</div>
+                <p><b>Location:</b> ${item.location} | <b>Date:</b> ${item.date}</p>
+                <p>${item.description}</p>
+                <p><small>Reported by: ${item.name} (${item.regno})</small></p>
+            </div>
+        </div>`;
+    });
+});
+</script>
+</body>
+</html>

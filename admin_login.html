@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login - I Found</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">
+    <img src="lnf_logo.jpeg">
+  </div>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="#">Contact</a>
+  </div>
+</nav>
+
+<section class="login-container">
+  <div class="login-left" style="background: url('admin-bg.jpeg') no-repeat center/cover;">
+    <div class="overlay">
+      <h2>Admin Access</h2>
+      <p>Manage lost and found items.</p>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-box">
+      <h2>Admin Login</h2>
+      <form id="adminLoginForm">
+        <input type="text" id="adminUser" placeholder="Admin Username" required>
+        <input type="password" id="adminPass" placeholder="Password" required>
+        <button type="submit" class="login-main-btn">Login</button>
+      </form>
+      <p id="loginError" style="color: #fca5a5; font-size: 14px; margin-top: 10px; display: none;">Invalid credentials</p>
+    </div>
+  </div>
+</section>
+
+<script>
+document.getElementById("adminLoginForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  
+  const user = document.getElementById("adminUser").value;
+  const pass = document.getElementById("adminPass").value;
+
+  // Simple authentication check - can be moved to backend for security
+  if (user === "admin" && pass === "admin123") {
+    window.location.href = "admin.html"; // Redirect to the Office Manager Dashboard
+  } else {
+    document.getElementById("loginError").style.display = "block";
+  }
+});
+</script>
+
+</body>
+</html>

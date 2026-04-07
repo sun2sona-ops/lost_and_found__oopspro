@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<section class="dashboard">
+
+  <h1>Office Manager Dashboard</h1>
+  <p class="subtitle">Manage found items and verify returns</p>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-card">
+      <h2 id="lostCount">0</h2>
+      <p>Lost Items</p>
+    </div>
+
+    <div class="stat-card">
+      <h2 id="foundCount">0</h2>
+      <p>In Custody</p>
+    </div>
+
+    <div class="stat-card">
+      <h2 id="matchCount">0</h2>
+      <p>Matches Done</p>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="dashboard-grid">
+
+    <!-- LEFT: ADD FOUND ITEM -->
+    <div class="box">
+      <h2>Log a Found Item</h2>
+
+      <input id="f_item" placeholder="Item name">
+      <input id="f_location" placeholder="Found at">
+      
+      <select id="f_category">
+        <option>Electronics</option>
+        <option>Stationery</option>
+        <option>Accessories</option>
+        <option>Documents</option>
+      </select>
+
+      <button onclick="addFoundItem()">Add Item</button>
+    </div>
+
+    <!-- RIGHT: MATCH SYSTEM -->
+    <div class="box">
+      <h2>Match & Verify</h2>
+
+      <p>Check if a lost item has been found</p>
+
+      <button class="match-btn" onclick="runMatching()">
+        Run Matching (C++)
+      </button>
+
+      <button onclick="loadMatches()">
+        View Matches
+      </button>
+
+      <div id="matchResults"></div>
+    </div>
+
+  </div>
+
+</section>
+
+<script>
+
+// LOAD COUNTS
+async function loadStats() {
+  const lost = await fetch("http://localhost:5000/getLostItems").then(r => r.json());
+  document.getElementById("lostCount").innerText = lost.length;
+
+  const found = await fetch("http://localhost:5000/getFoundItems").then(r => r.json());
+  document.getElementById("foundCount").innerText = found.length;
+
+  const matches = await fetch("http://localhost:5000/getMatches").then(r => r.json());
+  document.getElementById("matchCount").innerText = matches.length;
+}
+
+
+// ADD FOUND ITEM
+async function addFoundItem() {
+  await fetch("http://localhost:5000/addFoundItem", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      itemName: f_item.value,
+      category: f_category.value,
+      location: f_location.value,
+      description: "",
+      foundDate: new Date().toISOString().split("T")[0],
+      photoPath: "no-image"
+    })
+  });
+
+  alert("Item added!");
+  loadStats();
+}
+
+
+// RUN MATCHING
+async function runMatching() {
+  try {
+    const res = await fetch("http://localhost:5000/runMatching");
+    const data = await res.json();
+    alert(data.message);
+    loadStats();
+  } catch {
+    alert("Error running matching");
+  }
+}
+
+
+// LOAD MATCHES
+async function loadMatches() {
+  const matches = await fetch("http://localhost:5000/getMatches").then(r => r.json());
+
+  document.getElementById("matchResults").innerHTML =
+    matches.map(m => `<p>${m}</p>`).join("");
+}
+
+
+// INIT
+loadStats();
+
+</script>
+
+</body>
+</html>

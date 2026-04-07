@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Report Lost Item - I Found</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="logo"><a href="index.html"><img src="lnf_logo.jpeg"></a></div>
+  <div class="nav-links"><a href="index.html">Home</a><a href="#">Contact</a><a href="#">Help</a></div>
+</nav>
+
+<section class="report-section">
+  <div class="report-box">
+    <h1>Report Lost Item</h1>
+    <form id="reportForm">
+      <div class="form-row">
+        <input id="name" type="text" placeholder="Your Name" required>
+        <input id="regNo" type="text" placeholder="Register Number" required>
+      </div>
+      <div class="form-row">
+        <input id="date" type="date" required>
+        <select id="category" required>
+          <option value="">Select Category</option>
+          <option>Electronics</option><option>Stationery</option><option>Accessories</option><option>Documents</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <select id="location" required>
+          <option value="">Select Location</option>
+          <option>Library</option><option>Cafeteria</option><option>Block A</option>
+        </select>
+        <input id="item" type="text" placeholder="Item Name" required>
+      </div>
+      <textarea id="description" placeholder="Describe the item..." required></textarea>
+      <div class="form-row"><input type="file" id="photo" accept="image/*"></div>
+      <button type="submit" class="submit-btn">Submit Report</button>
+    </form>
+  </div>
+</section>
+
+<script>
+document.getElementById("reportForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  const formData = new FormData();
+  formData.append("name", document.getElementById("name").value);
+  formData.append("regno", document.getElementById("regNo").value);
+  formData.append("date", document.getElementById("date").value);
+  formData.append("category", document.getElementById("category").value);
+  formData.append("location", document.getElementById("location").value);
+  formData.append("item", document.getElementById("item").value);
+  formData.append("description", document.getElementById("description").value);
+  if(document.getElementById("photo").files[0]) formData.append("photo", document.getElementById("photo").files[0]);
+
+  try {
+    const res = await fetch("http://localhost:5000/reportLost", { method: "POST", body: formData });
+    const result = await res.json();
+    alert(result.message);
+    this.reset();
+  } catch (err) { alert("Server connection failed"); }
+});
+</script>
+</body>
+</html>
